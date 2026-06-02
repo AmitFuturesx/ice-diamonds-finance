@@ -17,7 +17,6 @@ export default function SummaryStrip() {
   useEffect(() => {
     if (!selectedMonth) return
     const mid = selectedMonth.id
-
     const fetch = async () => {
       const [inc, fixed, variable, debts] = await Promise.all([
         supabase.from('income_entries').select('amount').eq('month_id', mid),
@@ -25,48 +24,65 @@ export default function SummaryStrip() {
         supabase.from('variable_expenses').select('amount').eq('month_id', mid),
         supabase.from('debts').select('monthly_payment').eq('month_id', mid),
       ])
-
-      const totalInc = (inc.data ?? []).reduce((s, r) => s + Number(r.amount), 0)
-      const totalExp =
+      setIncome((inc.data ?? []).reduce((s, r) => s + Number(r.amount), 0))
+      setExpenses(
         (fixed.data ?? []).reduce((s, r) => s + Number(r.amount), 0) +
         (variable.data ?? []).reduce((s, r) => s + Number(r.amount), 0) +
         (debts.data ?? []).reduce((s, r) => s + Number(r.monthly_payment), 0)
-
-      setIncome(totalInc)
-      setExpenses(totalExp)
+      )
     }
     fetch()
   }, [selectedMonth])
 
   const balance = income - expenses
-  const balanceColor = balance >= 0 ? '#22c55e' : '#ef4444'
+  const isPos = balance >= 0
 
   return (
-    <div
-      style={{
-        background: '#141414',
-        borderBottom: '1px solid #2a2a2a',
-        padding: '8px 16px',
-        display: 'flex',
-        gap: '20px',
-        alignItems: 'center',
-        fontSize: '13px',
-        overflowX: 'auto',
-        flexWrap: 'wrap',
-      }}
-    >
-      <span style={{ color: '#6b7280' }}>
-        חודש: <strong style={{ color: '#f0f0f0' }}>{selectedMonth?.name ?? '-'}</strong>
-      </span>
-      <span style={{ color: '#6b7280' }}>
-        הכנסות: <strong style={{ color: '#22c55e' }}>{fmt(income)}</strong>
-      </span>
-      <span style={{ color: '#6b7280' }}>
-        הוצאות: <strong style={{ color: '#ef4444' }}>{fmt(expenses)}</strong>
-      </span>
-      <span style={{ color: '#6b7280' }}>
-        יתרה: <strong style={{ color: balanceColor }}>{fmt(balance)}</strong>
-      </span>
+    <div style={{
+      background: 'var(--surface)',
+      borderBottom: '1px solid var(--border)',
+      padding: '8px 16px',
+      display: 'flex',
+      gap: '6px',
+      alignItems: 'center',
+      fontSize: '13px',
+      overflowX: 'auto',
+      flexWrap: 'nowrap',
+    }}>
+      <Chip label="חודש" value={selectedMonth?.name ?? '-'} color="var(--text)" />
+      <Sep />
+      <Chip label="הכנסות" value={fmt(income)} color="var(--green)" />
+      <Sep />
+      <Chip label="הוצאות" value={fmt(expenses)} color="var(--red)" />
+      <Sep />
+      <Chip
+        label="יתרה"
+        value={fmt(balance)}
+        color={isPos ? 'var(--green)' : 'var(--red)'}
+        bold
+        bg={isPos ? 'var(--green-dim)' : 'var(--red-dim)'}
+      />
     </div>
+  )
+}
+
+function Sep() {
+  return <span style={{ color: 'var(--border2)', fontWeight: 300 }}>|</span>
+}
+
+function Chip({ label, value, color, bold, bg }: {
+  label: string; value: string; color: string; bold?: boolean; bg?: string
+}) {
+  return (
+    <span style={{
+      display: 'inline-flex', alignItems: 'center', gap: '4px',
+      padding: bg ? '3px 8px' : '0',
+      borderRadius: '20px',
+      background: bg ?? 'transparent',
+      whiteSpace: 'nowrap',
+    }}>
+      <span style={{ color: 'var(--text-muted)' }}>{label}:</span>
+      <strong style={{ color, fontWeight: bold ? 700 : 600 }}>{value}</strong>
+    </span>
   )
 }

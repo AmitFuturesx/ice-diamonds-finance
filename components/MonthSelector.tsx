@@ -13,20 +13,20 @@ export default function MonthSelector() {
         if (m) setSelectedMonth(m)
       }}
       style={{
-        background: '#1a1a1a',
-        border: '1px solid #2a2a2a',
-        color: '#f0f0f0',
+        background: 'var(--surface2)',
+        border: '1.5px solid var(--border2)',
+        color: 'var(--text)',
         borderRadius: '8px',
         padding: '6px 12px',
         fontSize: '14px',
+        fontWeight: '600',
         width: 'auto',
         minWidth: '140px',
+        cursor: 'pointer',
       }}
     >
       {months.map((m) => (
-        <option key={m.id} value={m.id}>
-          {m.name}
-        </option>
+        <option key={m.id} value={m.id}>{m.name}</option>
       ))}
     </select>
   )
