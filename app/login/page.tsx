@@ -20,7 +20,7 @@ export default function LoginPage() {
     setError('')
     const { error } = await supabase.auth.signInWithPassword({ email, password })
     if (error) {
-      setError('שם משתמש או סיסמה שגויים')
+      setError('שגיאה: ' + error.message)
       setLoading(false)
     } else {
       router.push('/dashboard')
